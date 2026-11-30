@@ -1,0 +1,7 @@
+# Each line here must be a part of 1 line that the example prints.
+# Blank lines and lines that start with # are ignored.
+CLIPSVulkan 0.1.0 vulkan
+sType: VK_STRUCTURE_TYPE_APPLICATION_INFO
+pApplicationName: hello
+apiVersion: 1 3 0
+vulkan-create-instance takes pCreateInfo and gives pInstance

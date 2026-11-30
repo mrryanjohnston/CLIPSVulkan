@@ -1,0 +1,28 @@
+# CI for CLIPSVulkan: 1 cell for each CLIPS version with the default version
+# of the Vulkan headers, and 1 cell for each other version of the headers
+# with CLIPS 6.4.2. The tests draw with lavapipe, the software driver of
+# Mesa. They need no GPU and no desktop. A cell tests the 2 window
+# libraries: CLIPSX11 on a display that Xvfb makes, and then CLIPSWayland
+# on the compositor of the tests of CLIPSWayland. The build gets
+# CLIPSWayland from https://github.com/mrryanjohnston/CLIPSWayland.
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        clips: ["6.4.2", "svn-6x", "svn-7x"]
+        vulkan: ["1.4.363.0"]
+        include:
+          - { clips: "6.4.2", vulkan: "1.3.296.0" }
+          - { clips: "6.4.2", vulkan: "1.4.309.0" }
+          - { clips: "6.4.2", vulkan: "1.4.321.0" }
+          - { clips: "6.4.2", vulkan: "1.4.341.0" }
+          - { clips: "6.4.2", vulkan: "main" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential subversion curl git xz-utils libx11-dev libffi-dev libexpat1-dev libvulkan1 mesa-vulkan-drivers xvfb xauth
+      - run: make CLIPS_VERSION=${{ matrix.clips }} VULKAN_VERSION=${{ matrix.vulkan }}
+      - run: make CLIPS_VERSION=${{ matrix.clips }} VULKAN_VERSION=${{ matrix.vulkan }} test
